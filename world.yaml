@@ -1,0 +1,90 @@
+id: software/copperline-routing
+version: "1.0.1"
+domain: software
+title: Copperline AI Coding Platform
+description: |
+  Copperline is a software platform that receives coding tasks,
+  routes them to language models, processes results, and monitors
+  model usage and platform health.
+
+components:
+  - id: api-gateway
+    use: software/api-gateway@1.0.0
+    title: API Gateway
+    fidelity: simulated
+
+  - id: task-runner
+    use: software/task-runner@1.0.0
+    title: Coding Task Runner
+    fidelity: simulated
+
+  - id: model-router
+    use: software/model-router@1.0.0
+    title: AI Model Router
+    fidelity: simulated
+
+  - id: llm-provider
+    use: software/llm-provider@1.0.0
+    title: Language Model Provider
+    fidelity: simulated
+
+  - id: usage-meter
+    use: software/usage-meter@1.0.0
+    title: Model Usage and Cost Meter
+    fidelity: simulated
+
+  - id: relational-db
+    use: software/relational-db@1.0.0
+    title: Platform Relational Database
+    fidelity: simulated
+
+  - id: audit-log
+    use: builtin/audit_log@1
+    title: Platform Audit Log
+    fidelity: simulated
+    props:
+      ports:
+        - { id: in, direction: in }
+        - { id: out, direction: out }
+
+connectors:
+  - id: tasks-to-router
+    from: task-runner.tasks_out
+    to: model-router.tasks_in
+    kind: query
+    protocol: grpc
+
+  - id: router-to-provider
+    from: model-router.requests_out
+    to: llm-provider.requests_in
+    kind: query
+    protocol: grpc
+
+  - id: provider-to-router
+    from: llm-provider.responses_out
+    to: model-router.responses_in
+    kind: query
+    protocol: grpc
+
+  - id: router-to-runner
+    from: model-router.results_out
+    to: task-runner.results_in
+    kind: query
+    protocol: grpc
+
+  - id: provider-to-meter
+    from: llm-provider.usage_out
+    to: usage-meter.usage_in
+    kind: stream
+    protocol: grpc
+
+context:
+  organization: Copperline
+  platform_purpose: AI-assisted software development
+  operating_principles:
+    - Route tasks according to model capability and routing policy.
+    - Track model usage and platform spending.
+    - Preserve task results and platform data.
+    - Maintain observable service health.
+  baseline_state: healthy
+  incident_policy: Faults are introduced in scenarios, not in the baseline world.
